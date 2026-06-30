@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+:root {
+  --color-primary: #dc2626;
+  --color-primary-hover: #b91c1c;
+}
+
+@layer base {
+  body {
+    background-color: #ffffff;
+    color: #1f2937;
+  }
+}
