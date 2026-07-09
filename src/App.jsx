@@ -5,10 +5,14 @@ import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { StudentDashboard } from './pages/StudentDashboard';
-import { MeetingDetails } from './pages/MeetingDetails';
+import { MeetingRoom } from './pages/MeetingRoom';
+import { MeetingPage } from './pages/MeetingPage';
+import { Terms } from './pages/Terms';
+import { Privacy } from './pages/Privacy';
+import { NotFound } from './pages/NotFound';
+import { Forbidden } from './pages/Forbidden';
 import { GroupChat } from './pages/GroupChat';
 import { PrivateChat } from './pages/PrivateChat';
-import { MeetingRoom } from './pages/MeetingRoom';
 
 const PrivateRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -17,8 +21,46 @@ const PrivateRoute = ({ children }) => {
   if (!user) return <Navigate to="/login" />;
   
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white flex flex-col">
       <Header />
+      <div className="flex-1">{children}</div>
+    </div>
+  );
+};
+
+const AdminRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  
+  if (loading) return <div className="p-8">Loading...</div>;
+  if (!user) return <Navigate to="/login" />;
+  if (user.role !== 'admin_CSM') return <Navigate to="/forbidden" />;
+  
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      <Header />
+      <div className="flex-1">{children}</div>
+    </div>
+  );
+};
+
+const StudentRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  
+  if (loading) return <div className="p-8">Loading...</div>;
+  if (!user) return <Navigate to="/login" />;
+  if (user.role === 'admin_CSM') return <Navigate to="/admin/dashboard" />;
+  
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      <Header />
+      <div className="flex-1">{children}</div>
+    </div>
+  );
+};
+
+const PublicRoute = ({ children }) => {
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
       {children}
     </div>
   );
@@ -29,37 +71,57 @@ const AppContent = () => {
   
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+      <Route path="/login" element={
+        <PublicRoute>
+          <Login />
+        </PublicRoute>
+      } />
+      <Route path="/register" element={
+        <PublicRoute>
+          <Register />
+        </PublicRoute>
+      } />
       
       <Route path="/" element={
         <PrivateRoute>
-          <Navigate to={user?.role === 'admin_CSM' ? '/admin' : '/dashboard'} />
+          <Navigate to={user?.role === 'admin_CSM' ? '/admin/dashboard' : '/dashboard'} />
         </PrivateRoute>
       } />
       
-      <Route path="/admin" element={
-        <PrivateRoute>
+      <Route path="/admin/dashboard" element={
+        <AdminRoute>
           <AdminDashboard />
-        </PrivateRoute>
+        </AdminRoute>
       } />
       
       <Route path="/dashboard" element={
-        <PrivateRoute>
+        <StudentRoute>
           <StudentDashboard />
-        </PrivateRoute>
+        </StudentRoute>
       } />
       
       <Route path="/meeting/:meetingId" element={
         <PrivateRoute>
-          <MeetingDetails />
+          <MeetingRoom />
         </PrivateRoute>
       } />
       
-      <Route path="/meeting-room/:meetingId" element={
+      <Route path="/meeting-live/:meetingId" element={
         <PrivateRoute>
-          <MeetingRoom />
+          <MeetingPage />
         </PrivateRoute>
+      } />
+      
+      <Route path="/terms" element={
+        <PublicRoute>
+          <Terms />
+        </PublicRoute>
+      } />
+      
+      <Route path="/privacy" element={
+        <PublicRoute>
+          <Privacy />
+        </PublicRoute>
       } />
       
       <Route path="/group-chat" element={
@@ -73,6 +135,14 @@ const AppContent = () => {
           <PrivateChat />
         </PrivateRoute>
       } />
+      
+      <Route path="/forbidden" element={
+        <PublicRoute>
+          <Forbidden />
+        </PublicRoute>
+      } />
+      
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 };

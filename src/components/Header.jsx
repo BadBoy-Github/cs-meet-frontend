@@ -13,7 +13,7 @@ export const Header = () => {
     <header className="bg-gray-100 p-4 flex justify-between items-center shadow">
       <h1
         className="text-xl font-bold text-gray-800 cursor-pointer"
-        onClick={() => navigate(user?.role === 'admin_CSM' ? '/admin' : '/dashboard')}
+        onClick={() => navigate(user?.role === 'admin_CSM' ? '/admin/dashboard' : '/dashboard')}
       >
         CS Meet
       </h1>

@@ -23,7 +23,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(userData));
     setUser(userData);
-    navigate(userData.role === 'admin_CSM' ? '/admin' : '/dashboard');
+    navigate(userData.role === 'admin_CSM' ? '/admin/dashboard' : '/dashboard');
   };
 
   const logout = () => {

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { io } from 'socket.io-client';
 import { format } from 'date-fns';
+import { Footer } from '../components/Footer';
 
 const SOCKET_URL = 'http://localhost:3000';
 
@@ -91,6 +92,7 @@ export const GroupChat = () => {
           Send
         </button>
       </form>
+      <Footer />
     </div>
   );
 };
